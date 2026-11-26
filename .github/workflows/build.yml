@@ -9,17 +9,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       - uses: actions/setup-java@v4
         with:
           distribution: microsoft
           java-version: 17
+      - name: Fijar SDK 10
+        run: |
+          V=$(dotnet --list-sdks | grep '^10\.' | tail -1 | cut -d' ' -f1)
+          echo "{\"sdk\":{\"version\":\"$V\",\"rollForward\":\"latestFeature\"}}" > global.json
+          dotnet --version
       - name: Instalar workload de Android
         run: dotnet workload install maui-android
       - name: Crear proyecto MAUI
         run: dotnet new maui -n MiApp -o app
       - name: Compilar APK
-        run: dotnet publish app/MiApp.csproj -f net8.0-android -c Release -p:AndroidPackageFormat=apk
+        run: dotnet publish app/MiApp.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true
       - uses: actions/upload-artifact@v4
         with:
           name: apk
